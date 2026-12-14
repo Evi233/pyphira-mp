@@ -128,7 +128,7 @@ def get_roomId(user_id):
     # [优化] 虽然这里没有覆盖参数，但为了统一代码风格，将循环变量改为 r_id
     for r_id, room in rooms.items():
         if user_id in room.users:
-            return {"roomId": r_id}
+            return {"status":0,"roomId": r_id} # 补充状态码0
     return {"status": "1"}
 
 def change_host(roomId, host_id):
@@ -352,11 +352,15 @@ def get_rooms_of_user(user_id):
     返回定义:
     0: 成功"""
     #TODO:1:用户不存在
+    #↑存疑，如果是检测用户不存在于任何房间，本次修改正确，如果是检测用户不存在于服务器中，那么本次修改不正确
     rooms_of_user = []
     for r_id in rooms:
         if user_id in rooms[r_id].users:
             rooms_of_user.append(r_id)
-    return {"status": "0", "rooms": rooms_of_user}
+    if rooms_of_user == []:
+        return {"status": "1", "rooms": []} # 用户不在任何房间
+    else:
+        return {"status": "0", "rooms": rooms_of_user}
 
 def remove_user_from_all_rooms(user_id):
     """Remove a user from all rooms.
